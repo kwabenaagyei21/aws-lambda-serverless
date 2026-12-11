@@ -1,0 +1,15 @@
+{
+  "version": "2.0",
+  "routeKey": "GET /api/status",
+  "rawPath": "/api/status",
+  "rawQueryString": "service=payroll",
+  "queryStringParameters": {
+    "service": "payroll"
+  },
+  "requestContext": {
+    "http": {
+      "method": "GET",
+      "path": "/api/status"
+    }
+  }
+}

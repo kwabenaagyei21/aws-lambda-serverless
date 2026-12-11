@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service Desk Status | AWS Lambda Lab</title>
+  <style>
+    :root { font: 1rem/1.55 system-ui, sans-serif; color: #222538; background: #f1f0fa; }
+    * { box-sizing: border-box; }
+    body { margin: 0; }
+    main { width: min(55rem, calc(100% - 2rem)); margin: clamp(2rem, 8vw, 6rem) auto; }
+    h1 { margin: .25rem 0 .9rem; font-size: clamp(2.55rem, 8vw, 5.2rem); line-height: .99; letter-spacing: -.06em; }
+    h2 { margin: 0 0 .8rem; font-size: 1.35rem; }
+    p { margin: 0; }
+    .course, .byline { color: #454962; }
+    .intro { max-width: 35rem; }
+    .panel { margin: 2rem 0 1.2rem; padding: clamp(1rem, 4vw, 2rem); background: white; border-top: .35rem solid #5145a7; }
+    label { display: block; margin-bottom: .4rem; font-weight: 650; }
+    .controls { display: flex; flex-wrap: wrap; gap: .6rem; }
+    select, button { font: inherit; padding: .65rem .8rem; border-radius: .25rem; }
+    select { max-width: 100%; background: white; color: inherit; border: 1px solid #757991; }
+    button { background: #5145a7; color: white; border: 1px solid transparent; font-weight: 650; cursor: pointer; }
+    button:disabled { cursor: wait; opacity: .75; }
+    :focus-visible { outline: 2px solid #6c3900; outline-offset: 3px; }
+    .result { margin-top: 1rem; border-top: 1px solid #d7d7e7; padding-top: 1rem; }
+    .detail { margin-top: .35rem; }
+  </style>
+  <script defer>
+    window.addEventListener("DOMContentLoaded", () => {
+      const form = document.querySelector("form");
+      const select = document.querySelector("select");
+      const button = document.querySelector("button");
+      const status = document.querySelector("#status");
+      const detail = document.querySelector("#detail");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        if (window.location.protocol === "file:") {
+          status.textContent = "Local preview";
+          detail.textContent = "Deploy to API Gateway to try the live status check.";
+          return;
+        }
+
+        button.disabled = true;
+        status.textContent = "Checking service…";
+        detail.textContent = "";
+        try {
+          const url = new URL("api/status", window.location.href);
+          url.searchParams.set("service", select.value);
+          const result = await fetch(url, { headers: { Accept: "application/json" } });
+          if (!result.ok) throw new Error("API request failed");
+          const data = await result.json();
+          status.textContent = data.service + " — " + data.status;
+          detail.textContent = data.detail;
+        } catch {
+          status.textContent = "Couldn’t reach the status API.";
+          detail.textContent = "Try again in a moment.";
+        } finally {
+          button.disabled = false;
+        }
+      });
+    });
+  </script>
+</head>
+<body>
+  <main>
+    <p class="course">AWS Cloud &amp; DevOps Internship · Module 05</p>
+    <h1>Service desk<br>status check</h1>
+    <p class="intro">Check a sample service through Amazon API Gateway and AWS Lambda. All statuses are fictional.</p>
+    <section class="panel" aria-labelledby="check-heading">
+      <h2 id="check-heading">Check a service</h2>
+      <form>
+        <label for="service">Service</label>
+        <div class="controls">
+          <select id="service">
+            <option value="office-wifi">Office Wi-Fi</option>
+            <option value="payroll">Payroll portal</option>
+            <option value="projector">Conference room projector</option>
+          </select>
+          <button type="submit">Check status</button>
+        </div>
+      </form>
+      <div class="result" role="status" aria-atomic="true">
+        <strong id="status">Select a service to get started.</strong>
+        <p id="detail" class="detail"></p>
+      </div>
+    </section>
+    <p class="byline">Emmanuel Kwabena Agyei</p>
+  </main>
+</body>
+</html>
